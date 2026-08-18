@@ -77,6 +77,26 @@ namespace GerenciadorAcademico.Services
         {
             return _projetos.Count == 0 ? 1 : _projetos.Max(projeto => projeto.Id) + 1;
         }
+    
+
+        public List<Projeto> PesquisarPorTTitulo(string? titulo)
+        {
+            if (string.IsNullOrWhiteSpace(titulo))
+                return _projetos;
+            return _projetos
+                .Where(projeto => projeto.Titulo.Contains(titulo, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        public List<Projeto> Ordenar(IEnumerable<Projeto> projetos, string? ordenarPor)
+        {
+            return ordenarPor?.ToLowerInvariant() switch
+            {
+                "titulo" => projetos.OrderBy(projeto => projeto.Titulo).ToList(),
+                "cargahoraria" => projetos.OrderBy(projeto => projeto.CargaHoraria).ToList(),
+                _ => projetos.ToList()
+            };
+        }
     }
 }
 

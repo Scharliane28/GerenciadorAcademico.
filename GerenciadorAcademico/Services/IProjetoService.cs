@@ -11,5 +11,7 @@ namespace GerenciadorAcademico_.Services
         void Adicionar(NovoProjetoViewModel model);
         bool Atualizar(EditarProjetoViewModel model);
         bool Remover(int id);
+        List<Projeto> PesquisarPorTTitulo(string? titulo);
+        List<Projeto> Ordenar(IEnumerable<Projeto> projetos, string? ordenarPor);
     }
 }
