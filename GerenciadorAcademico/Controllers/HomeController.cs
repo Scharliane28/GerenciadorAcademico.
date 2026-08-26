@@ -1,5 +1,5 @@
 using GerenciadorAcademico.ViewModels;
-using GerenciadorAcademico.ViewModels;
+
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 

@@ -3,6 +3,7 @@ using GerenciadorAcademico.ViewModels;
 
 
 namespace GerenciadorAcademico_.Services
+
 {
     public interface IProjetoService
     {
@@ -13,5 +14,6 @@ namespace GerenciadorAcademico_.Services
         bool Remover(int id);
         List<Projeto> PesquisarPorTTitulo(string? titulo);
         List<Projeto> Ordenar(IEnumerable<Projeto> projetos, string? ordenarPor);
+        List<Professor> ListarProfessores();
     }
 }

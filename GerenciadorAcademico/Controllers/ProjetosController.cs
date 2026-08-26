@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using GerenciadorAcademico.Services;
 using GerenciadorAcademico.ViewModels;
 using GerenciadorAcademico_.Services;
-using GerenciadorAcademico.Models;
-
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GerenciadorAcademico.Controllers
 {
@@ -31,8 +31,6 @@ namespace GerenciadorAcademico.Controllers
             return View(model);
         }
 
-
-
         public IActionResult Detalhes(int id)
         {
             var projeto = _projetoService.ObterPorId(id);
@@ -46,17 +44,25 @@ namespace GerenciadorAcademico.Controllers
         [HttpGet]
         public IActionResult Cadastrar()
         {
-            return View();
+            var model = new NovoProjetoViewModel
+            {
+                Professores = ObterProfessoresSelectList()
+            };
+
+            return View(model);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Cadastrar(NovoProjetoViewModel model)
         {
+            model.Professores = ObterProfessoresSelectList();
+
             if (!ModelState.IsValid)
                 return View(model);
 
             _projetoService.Adicionar(model);
+
             TempData["Mensagem"] = "Projeto cadastrado com sucesso!";
 
             return RedirectToAction(nameof(Index));
@@ -75,7 +81,9 @@ namespace GerenciadorAcademico.Controllers
                 Id = projeto.Id,
                 Titulo = projeto.Titulo,
                 Descricao = projeto.Descricao,
-                CargaHoraria = projeto.CargaHoraria
+                CargaHoraria = projeto.CargaHoraria,
+                ProfessorId = projeto.ProfessorId,
+                Professores = ObterProfessoresSelectList()
             };
 
             return View(model);
@@ -85,6 +93,8 @@ namespace GerenciadorAcademico.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Editar(EditarProjetoViewModel model)
         {
+            model.Professores = ObterProfessoresSelectList();
+
             if (!ModelState.IsValid)
                 return View(model);
 
@@ -94,6 +104,7 @@ namespace GerenciadorAcademico.Controllers
                 return NotFound();
 
             TempData["Mensagem"] = "Projeto atualizado com sucesso!";
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -118,10 +129,19 @@ namespace GerenciadorAcademico.Controllers
                 return NotFound();
 
             TempData["Mensagem"] = "Projeto excluído com sucesso!";
+
             return RedirectToAction(nameof(Index));
         }
+
+        private List<SelectListItem> ObterProfessoresSelectList()
+        {
+            return _projetoService.ListarProfessores()
+                .Select(professor => new SelectListItem
+                {
+                    Value = professor.Id.ToString(),
+                    Text = professor.Nome
+                })
+                .ToList();
+        }
     }
-
-
-    
 }

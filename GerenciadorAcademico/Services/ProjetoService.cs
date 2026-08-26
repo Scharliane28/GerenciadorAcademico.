@@ -1,7 +1,7 @@
 ﻿using GerenciadorAcademico.Models;
 using GerenciadorAcademico.ViewModels;
+using GerenciadorAcademico_;
 using GerenciadorAcademico_.Services;
-
 
 namespace GerenciadorAcademico.Services
 {
@@ -10,29 +10,76 @@ namespace GerenciadorAcademico.Services
         private readonly List<Projeto> _projetos =
         [
             new Projeto
-        {
-            Id = 1,
-            Titulo = "Sistema de Biblioteca Escolar",
-            Descricao = "Aplicação para controle de livros e empréstimos.",
-            CargaHoraria = 80
-        },
-        new Projeto
-        {
-            Id = 2,
-            Titulo = "Portal de Projetos Acadêmicos",
-            Descricao = "Sistema para divulgação de projetos desenvolvidos pelos estudantes.",
-            CargaHoraria = 60
-        }
+            {
+                Id = 1,
+                Titulo = "Sistema de Biblioteca Escolar",
+                Descricao = "Aplicação para controle de livros e empréstimos.",
+                CargaHoraria = 80,
+                ProfessorId = 1
+            },
+
+            new Projeto
+            {
+                Id = 2,
+                Titulo = "Portal de Projetos Acadêmicos",
+                Descricao = "Sistema para divulgação de projetos desenvolvidos pelos estudantes.",
+                CargaHoraria = 60,
+                ProfessorId = 2
+            },
+            new Projeto{
+                Id = 3,
+                Titulo="Programação",
+                Descricao="Programação Web",
+                CargaHoraria=100,
+                ProfessorId=3
+            }
         ];
+
+        private readonly List<Professor> _professores =
+        [
+            new Professor
+            {
+                Id = 1,
+                Nome = "Ana Souza",
+                Email = "ana.souza@academico.com"
+            },
+
+            new Professor
+            {
+                Id = 2,
+                Nome = "Carlos Mendes",
+                Email = "carlos.mendes@academico.com"
+            },
+
+            new Professor
+            {
+                Id = 3,
+                Nome = "Beatriz Lima",
+                Email = "beatriz.lima@academico.com"
+            }
+        ];
+
+        public List<Professor> ListarProfessores()
+        {
+            return _professores;
+        }
 
         public List<Projeto> Listar()
         {
-            return _projetos;
+            return _projetos
+                .Select(VincularProfessor)
+                .ToList();
         }
 
         public Projeto? ObterPorId(int id)
         {
-            return _projetos.FirstOrDefault(projeto => projeto.Id == id);
+            var projeto = _projetos
+                .FirstOrDefault(projeto => projeto.Id == id);
+
+            if (projeto is null)
+                return null;
+
+            return VincularProfessor(projeto);
         }
 
         public void Adicionar(NovoProjetoViewModel model)
@@ -42,7 +89,9 @@ namespace GerenciadorAcademico.Services
                 Id = GerarNovoId(),
                 Titulo = model.Titulo,
                 Descricao = model.Descricao,
-                CargaHoraria = model.CargaHoraria
+                CargaHoraria = model.CargaHoraria,
+                ProfessorId = model.ProfessorId,
+                Professor = ObterProfessorPorId(model.ProfessorId)
             };
 
             _projetos.Add(novoProjeto);
@@ -58,6 +107,8 @@ namespace GerenciadorAcademico.Services
             projeto.Titulo = model.Titulo;
             projeto.Descricao = model.Descricao;
             projeto.CargaHoraria = model.CargaHoraria;
+            projeto.ProfessorId = model.ProfessorId;
+            projeto.Professor = ObterProfessorPorId(model.ProfessorId);
 
             return true;
         }
@@ -70,33 +121,61 @@ namespace GerenciadorAcademico.Services
                 return false;
 
             _projetos.Remove(projeto);
+
             return true;
         }
 
         private int GerarNovoId()
         {
-            return _projetos.Count == 0 ? 1 : _projetos.Max(projeto => projeto.Id) + 1;
+            return _projetos.Count == 0
+                ? 1
+                : _projetos.Max(projeto => projeto.Id) + 1;
         }
-    
 
         public List<Projeto> PesquisarPorTTitulo(string? titulo)
         {
             if (string.IsNullOrWhiteSpace(titulo))
-                return _projetos;
+                return Listar();
+
             return _projetos
-                .Where(projeto => projeto.Titulo.Contains(titulo, StringComparison.OrdinalIgnoreCase))
+                .Where(projeto =>
+                    projeto.Titulo.Contains(
+                        titulo,
+                        StringComparison.OrdinalIgnoreCase))
+                .Select(VincularProfessor)
                 .ToList();
         }
 
-        public List<Projeto> Ordenar(IEnumerable<Projeto> projetos, string? ordenarPor)
+        public List<Projeto> Ordenar(
+            IEnumerable<Projeto> projetos,
+            string? ordenarPor)
         {
             return ordenarPor?.ToLowerInvariant() switch
             {
-                "titulo" => projetos.OrderBy(projeto => projeto.Titulo).ToList(),
-                "cargahoraria" => projetos.OrderBy(projeto => projeto.CargaHoraria).ToList(),
+                "titulo" => projetos
+                    .OrderBy(projeto => projeto.Titulo)
+                    .ToList(),
+
+                "cargahoraria" => projetos
+                    .OrderBy(projeto => projeto.CargaHoraria)
+                    .ToList(),
+
                 _ => projetos.ToList()
             };
         }
+
+        private Professor? ObterProfessorPorId(int professorId)
+        {
+            return _professores
+                .FirstOrDefault(professor => professor.Id == professorId);
+        }
+
+        private Projeto VincularProfessor(Projeto projeto)
+        {
+            projeto.Professor = ObterProfessorPorId(projeto.ProfessorId);
+
+            return projeto;
+
+        }
     }
 }
-
