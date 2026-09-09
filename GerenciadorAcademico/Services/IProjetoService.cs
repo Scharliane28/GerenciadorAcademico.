@@ -1,19 +1,18 @@
 ﻿using GerenciadorAcademico.Models;
 using GerenciadorAcademico.ViewModels;
+using GerenciadorAcademico_;
 
-
-namespace GerenciadorAcademico_.Services
-
+namespace GerenciadorAcademico.Services
 {
     public interface IProjetoService
     {
-        List<Projeto> Listar();
-        Projeto? ObterPorId(int id);
-        void Adicionar(NovoProjetoViewModel model);
-        bool Atualizar(EditarProjetoViewModel model);
-        bool Remover(int id);
-        List<Projeto> PesquisarPorTTitulo(string? titulo);
+        Task<List<Projeto>> ListarAsync();
+        Task<List<Projeto>> PesquisarPorTituloAsync(string? titulo);
         List<Projeto> Ordenar(IEnumerable<Projeto> projetos, string? ordenarPor);
-        List<Professor> ListarProfessores();
+        Task<Projeto?> ObterPorIdAsync(int id);
+        Task<List<Professor>> ListarProfessoresAsync();
+        Task AdicionarAsync(NovoProjetoViewModel model);
+        Task<bool> AtualizarAsync(EditarProjetoViewModel model);
+        Task<bool> RemoverAsync(int id);
     }
 }

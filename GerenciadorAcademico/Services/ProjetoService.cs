@@ -1,148 +1,49 @@
 ﻿using GerenciadorAcademico.Models;
+using GerenciadorAcademico.Repositories;
 using GerenciadorAcademico.ViewModels;
 using GerenciadorAcademico_;
-using GerenciadorAcademico_.Services;
 
 namespace GerenciadorAcademico.Services
 {
     public class ProjetoService : IProjetoService
     {
-        private readonly List<Projeto> _projetos =
-        [
-            new Projeto
-            {
-                Id = 1,
-                Titulo = "Sistema de Biblioteca Escolar",
-                Descricao = "Aplicação para controle de livros e empréstimos.",
-                CargaHoraria = 80,
-                ProfessorId = 1
-            },
+        private readonly IProjetoRepository _projetoRepository;
+        private readonly IProfessorRepository _professorRepository;
 
-            new Projeto
-            {
-                Id = 2,
-                Titulo = "Portal de Projetos Acadêmicos",
-                Descricao = "Sistema para divulgação de projetos desenvolvidos pelos estudantes.",
-                CargaHoraria = 60,
-                ProfessorId = 2
-            },
-            new Projeto{
-                Id = 3,
-                Titulo="Programação",
-                Descricao="Programação Web",
-                CargaHoraria=100,
-                ProfessorId=3
-            }
-        ];
-
-        private readonly List<Professor> _professores =
-        [
-            new Professor
-            {
-                Id = 1,
-                Nome = "Ana Souza",
-                Email = "ana.souza@academico.com"
-            },
-
-            new Professor
-            {
-                Id = 2,
-                Nome = "Carlos Mendes",
-                Email = "carlos.mendes@academico.com"
-            },
-
-            new Professor
-            {
-                Id = 3,
-                Nome = "Beatriz Lima",
-                Email = "beatriz.lima@academico.com"
-            }
-        ];
-
-        public List<Professor> ListarProfessores()
+        public ProjetoService(
+            IProjetoRepository projetoRepository,
+            IProfessorRepository professorRepository)
         {
-            return _professores;
+            _projetoRepository = projetoRepository;
+            _professorRepository = professorRepository;
         }
 
-        public List<Projeto> Listar()
+        public async Task<List<Professor>> ListarProfessoresAsync()
         {
-            return _projetos
-                .Select(VincularProfessor)
-                .ToList();
+            return await _professorRepository.ListarAsync();
         }
 
-        public Projeto? ObterPorId(int id)
+        public async Task<List<Projeto>> ListarAsync()
         {
-            var projeto = _projetos
-                .FirstOrDefault(projeto => projeto.Id == id);
+            var projetos = await _projetoRepository.ListarAsync();
 
-            if (projeto is null)
-                return null;
-
-            return VincularProfessor(projeto);
+            return await VincularProfessoresAsync(projetos);
         }
 
-        public void Adicionar(NovoProjetoViewModel model)
+        public async Task<List<Projeto>> PesquisarPorTituloAsync(string? titulo)
         {
-            var novoProjeto = new Projeto
-            {
-                Id = GerarNovoId(),
-                Titulo = model.Titulo,
-                Descricao = model.Descricao,
-                CargaHoraria = model.CargaHoraria,
-                ProfessorId = model.ProfessorId,
-                Professor = ObterProfessorPorId(model.ProfessorId)
-            };
+            var projetos = await ListarAsync();
 
-            _projetos.Add(novoProjeto);
-        }
-
-        public bool Atualizar(EditarProjetoViewModel model)
-        {
-            var projeto = ObterPorId(model.Id);
-
-            if (projeto is null)
-                return false;
-
-            projeto.Titulo = model.Titulo;
-            projeto.Descricao = model.Descricao;
-            projeto.CargaHoraria = model.CargaHoraria;
-            projeto.ProfessorId = model.ProfessorId;
-            projeto.Professor = ObterProfessorPorId(model.ProfessorId);
-
-            return true;
-        }
-
-        public bool Remover(int id)
-        {
-            var projeto = ObterPorId(id);
-
-            if (projeto is null)
-                return false;
-
-            _projetos.Remove(projeto);
-
-            return true;
-        }
-
-        private int GerarNovoId()
-        {
-            return _projetos.Count == 0
-                ? 1
-                : _projetos.Max(projeto => projeto.Id) + 1;
-        }
-
-        public List<Projeto> PesquisarPorTTitulo(string? titulo)
-        {
             if (string.IsNullOrWhiteSpace(titulo))
-                return Listar();
+                return projetos;
 
-            return _projetos
+            return projetos
                 .Where(projeto =>
                     projeto.Titulo.Contains(
                         titulo,
-                        StringComparison.OrdinalIgnoreCase))
-                .Select(VincularProfessor)
+                        StringComparison.CurrentCultureIgnoreCase
+                    )
+                )
                 .ToList();
         }
 
@@ -164,18 +65,93 @@ namespace GerenciadorAcademico.Services
             };
         }
 
-        private Professor? ObterProfessorPorId(int professorId)
+        public async Task<Projeto?> ObterPorIdAsync(int id)
         {
-            return _professores
-                .FirstOrDefault(professor => professor.Id == professorId);
-        }
+            var projeto =
+                await _projetoRepository.ObterPorIdAsync(id);
 
-        private Projeto VincularProfessor(Projeto projeto)
-        {
-            projeto.Professor = ObterProfessorPorId(projeto.ProfessorId);
+            if (projeto is not null)
+            {
+                projeto.Professor =
+                    await _professorRepository
+                        .ObterPorIdAsync(projeto.ProfessorId);
+            }
 
             return projeto;
+        }
 
+        public async Task AdicionarAsync(NovoProjetoViewModel model)
+        {
+            var professor =
+                await _professorRepository
+                    .ObterPorIdAsync(model.ProfessorId);
+
+            if (professor is null)
+            {
+                throw new InvalidOperationException(
+                    "O professor selecionado não existe."
+                );
+            }
+
+            var projeto = new Projeto
+            {
+                Titulo = model.Titulo,
+                Descricao = model.Descricao,
+                CargaHoraria = model.CargaHoraria,
+                ProfessorId = model.ProfessorId
+            };
+
+            await _projetoRepository.AdicionarAsync(projeto);
+        }
+
+        public async Task<bool> AtualizarAsync(
+            EditarProjetoViewModel model)
+        {
+            var professor =
+                await _professorRepository
+                    .ObterPorIdAsync(model.ProfessorId);
+
+            if (professor is null)
+                return false;
+
+            var projeto = new Projeto
+            {
+                Id = model.Id,
+                Titulo = model.Titulo,
+                Descricao = model.Descricao,
+                CargaHoraria = model.CargaHoraria,
+                ProfessorId = model.ProfessorId
+            };
+
+            return await _projetoRepository
+                .AtualizarAsync(projeto);
+        }
+
+        public Task<bool> RemoverAsync(int id)
+        {
+            return _projetoRepository.RemoverAsync(id);
+        }
+
+        private async Task<List<Projeto>> VincularProfessoresAsync(
+            List<Projeto> projetos)
+        {
+            var professores =
+                await _professorRepository.ListarAsync();
+
+            var professoresPorId =
+                professores.ToDictionary(
+                    professor => professor.Id
+                );
+
+            foreach (var projeto in projetos)
+            {
+                projeto.Professor =
+                    professoresPorId.GetValueOrDefault(
+                        projeto.ProfessorId
+                    );
+            }
+
+            return projetos;
         }
     }
 }

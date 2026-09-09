@@ -1,6 +1,6 @@
 ﻿using GerenciadorAcademico.Services;
 using GerenciadorAcademico.ViewModels;
-using GerenciadorAcademico_.Services;
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -15,9 +15,9 @@ namespace GerenciadorAcademico.Controllers
             _projetoService = projetoService;
         }
 
-        public IActionResult Index(string? pesquisa, string? ordenarPor)
+        public async Task<IActionResult> Index(string? pesquisa, string? ordenarPor)
         {
-            var projetos = _projetoService.PesquisarPorTTitulo(pesquisa);
+            var projetos = await _projetoService.PesquisarPorTituloAsync(pesquisa);
             projetos = _projetoService.Ordenar(projetos, ordenarPor);
 
             var model = new ProjetosIndexViewModel
@@ -31,9 +31,9 @@ namespace GerenciadorAcademico.Controllers
             return View(model);
         }
 
-        public IActionResult Detalhes(int id)
+        public async Task<IActionResult> Detalhes(int id)
         {
-            var projeto = _projetoService.ObterPorId(id);
+            var projeto = await _projetoService.ObterPorIdAsync(id);
 
             if (projeto is null)
                 return NotFound();
@@ -42,11 +42,11 @@ namespace GerenciadorAcademico.Controllers
         }
 
         [HttpGet]
-        public IActionResult Cadastrar()
+        public async Task<IActionResult> Cadastrar()
         {
             var model = new NovoProjetoViewModel
             {
-                Professores = ObterProfessoresSelectList()
+                Professores = await ObterProfessoresSelectListAsync()
             };
 
             return View(model);
@@ -54,24 +54,23 @@ namespace GerenciadorAcademico.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Cadastrar(NovoProjetoViewModel model)
+        public async Task<IActionResult> Cadastrar(NovoProjetoViewModel model)
         {
-            model.Professores = ObterProfessoresSelectList();
+            model.Professores = await ObterProfessoresSelectListAsync();
 
             if (!ModelState.IsValid)
                 return View(model);
 
-            _projetoService.Adicionar(model);
-
+            await _projetoService.AdicionarAsync(model);
             TempData["Mensagem"] = "Projeto cadastrado com sucesso!";
 
             return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
-        public IActionResult Editar(int id)
+        public async Task<IActionResult> Editar(int id)
         {
-            var projeto = _projetoService.ObterPorId(id);
+            var projeto = await _projetoService.ObterPorIdAsync(id);
 
             if (projeto is null)
                 return NotFound();
@@ -83,7 +82,7 @@ namespace GerenciadorAcademico.Controllers
                 Descricao = projeto.Descricao,
                 CargaHoraria = projeto.CargaHoraria,
                 ProfessorId = projeto.ProfessorId,
-                Professores = ObterProfessoresSelectList()
+                Professores = await ObterProfessoresSelectListAsync()
             };
 
             return View(model);
@@ -91,27 +90,26 @@ namespace GerenciadorAcademico.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Editar(EditarProjetoViewModel model)
+        public async Task<IActionResult> Editar(EditarProjetoViewModel model)
         {
-            model.Professores = ObterProfessoresSelectList();
+            model.Professores = await ObterProfessoresSelectListAsync();
 
             if (!ModelState.IsValid)
                 return View(model);
 
-            var atualizado = _projetoService.Atualizar(model);
+            var atualizado = await _projetoService.AtualizarAsync(model);
 
             if (!atualizado)
                 return NotFound();
 
             TempData["Mensagem"] = "Projeto atualizado com sucesso!";
-
             return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]
-        public IActionResult Excluir(int id)
+        public async Task<IActionResult> Excluir(int id)
         {
-            var projeto = _projetoService.ObterPorId(id);
+            var projeto = await _projetoService.ObterPorIdAsync(id);
 
             if (projeto is null)
                 return NotFound();
@@ -121,21 +119,20 @@ namespace GerenciadorAcademico.Controllers
 
         [HttpPost, ActionName("Excluir")]
         [ValidateAntiForgeryToken]
-        public IActionResult ConfirmarExclusao(int id)
+        public async Task<IActionResult> ConfirmarExclusao(int id)
         {
-            var removido = _projetoService.Remover(id);
+            var removido = await _projetoService.RemoverAsync(id);
 
             if (!removido)
                 return NotFound();
 
             TempData["Mensagem"] = "Projeto excluído com sucesso!";
-
             return RedirectToAction(nameof(Index));
         }
 
-        private List<SelectListItem> ObterProfessoresSelectList()
+        private async Task<List<SelectListItem>> ObterProfessoresSelectListAsync()
         {
-            return _projetoService.ListarProfessores()
+            return (await _projetoService.ListarProfessoresAsync())
                 .Select(professor => new SelectListItem
                 {
                     Value = professor.Id.ToString(),
