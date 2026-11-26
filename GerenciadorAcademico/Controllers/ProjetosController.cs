@@ -1,10 +1,9 @@
-﻿using GerenciadorAcademico.Services;
-using GerenciadorAcademico.ViewModels;
-
+﻿using GerenciadorAcademicoApi.Services;
+using GerenciadorAcademicoApi.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace GerenciadorAcademico.Controllers
+namespace GerenciadorAcademicoApi.Controllers
 {
     public class ProjetosController : Controller
     {

@@ -1,4 +1,4 @@
-﻿namespace GerenciadorAcademico.ViewModels
+﻿namespace GerenciadorAcademicoApi.ViewModels
 {
     public class NovoProjetoViewModel : ProjetoFormularioViewModel
     {

@@ -1,4 +1,4 @@
-namespace GerenciadorAcademico_.Models
+namespace GerenciadorAcademicoApi.Models
 {
     public class ErrorViewModel
     {

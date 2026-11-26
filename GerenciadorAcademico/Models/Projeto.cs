@@ -1,6 +1,4 @@
-﻿using GerenciadorAcademico_;
-
-namespace GerenciadorAcademico.Models
+﻿namespace GerenciadorAcademicoApi.Models
 {
     public class Projeto
     {
@@ -10,6 +8,10 @@ namespace GerenciadorAcademico.Models
         public int CargaHoraria { get; set; }
         public int ProfessorId { get; set; }
         public Professor? Professor { get; set; }
+        public string Area { get; set; } = string.Empty;
+
+
+
     }
 }
 

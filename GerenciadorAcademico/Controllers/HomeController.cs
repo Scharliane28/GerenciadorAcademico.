@@ -1,9 +1,7 @@
-using GerenciadorAcademico.ViewModels;
-
+using GerenciadorAcademicoApi.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
 
-namespace GerenciadorAcademico_.Controllers
+namespace GerenciadorAcademicoApi.Controllers
 {
     public class HomeController : Controller
     {

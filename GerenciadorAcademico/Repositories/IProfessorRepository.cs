@@ -1,8 +1,7 @@
 ﻿// Repositories/IProfessorRepository.cs
-using GerenciadorAcademico.Models;
-using GerenciadorAcademico_;
+using GerenciadorAcademicoApi.Models;
 
-namespace GerenciadorAcademico.Repositories
+namespace GerenciadorAcademicoApi.Repositories
 {
     public interface IProfessorRepository
     {

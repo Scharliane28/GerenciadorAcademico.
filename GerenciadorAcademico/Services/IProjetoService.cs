@@ -1,8 +1,7 @@
-﻿using GerenciadorAcademico.Models;
-using GerenciadorAcademico.ViewModels;
-using GerenciadorAcademico_;
+﻿using GerenciadorAcademicoApi.Models;
+using GerenciadorAcademicoApi.ViewModels;
 
-namespace GerenciadorAcademico.Services
+namespace GerenciadorAcademicoApi.Services
 {
     public interface IProjetoService
     {

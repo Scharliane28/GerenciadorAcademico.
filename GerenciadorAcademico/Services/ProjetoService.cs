@@ -1,9 +1,8 @@
-﻿using GerenciadorAcademico.Models;
-using GerenciadorAcademico.Repositories;
-using GerenciadorAcademico.ViewModels;
-using GerenciadorAcademico_;
+﻿using GerenciadorAcademicoApi.Models;
+using GerenciadorAcademicoApi.Repositories;
+using GerenciadorAcademicoApi.ViewModels;
 
-namespace GerenciadorAcademico.Services
+namespace GerenciadorAcademicoApi.Services
 {
     public class ProjetoService : IProjetoService
     {
@@ -18,19 +17,18 @@ namespace GerenciadorAcademico.Services
             _professorRepository = professorRepository;
         }
 
-        public async Task<List<Professor>> ListarProfessoresAsync()
+        public Task<List<Professor>> ListarProfessoresAsync()
         {
-            return await _professorRepository.ListarAsync();
+            return _professorRepository.ListarAsync();
         }
 
-        public async Task<List<Projeto>> ListarAsync()
+        public Task<List<Projeto>> ListarAsync()
         {
-            var projetos = await _projetoRepository.ListarAsync();
-
-            return await VincularProfessoresAsync(projetos);
+            return _projetoRepository.ListarAsync();
         }
 
-        public async Task<List<Projeto>> PesquisarPorTituloAsync(string? titulo)
+        public async Task<List<Projeto>> PesquisarPorTituloAsync(
+            string? titulo)
         {
             var projetos = await ListarAsync();
 
@@ -38,12 +36,9 @@ namespace GerenciadorAcademico.Services
                 return projetos;
 
             return projetos
-                .Where(projeto =>
-                    projeto.Titulo.Contains(
-                        titulo,
-                        StringComparison.CurrentCultureIgnoreCase
-                    )
-                )
+                .Where(projeto => projeto.Titulo.Contains(
+                    titulo,
+                    StringComparison.CurrentCultureIgnoreCase))
                 .ToList();
         }
 
@@ -65,32 +60,20 @@ namespace GerenciadorAcademico.Services
             };
         }
 
-        public async Task<Projeto?> ObterPorIdAsync(int id)
+        public Task<Projeto?> ObterPorIdAsync(int id)
         {
-            var projeto =
-                await _projetoRepository.ObterPorIdAsync(id);
-
-            if (projeto is not null)
-            {
-                projeto.Professor =
-                    await _professorRepository
-                        .ObterPorIdAsync(projeto.ProfessorId);
-            }
-
-            return projeto;
+            return _projetoRepository.ObterPorIdAsync(id);
         }
 
         public async Task AdicionarAsync(NovoProjetoViewModel model)
         {
-            var professor =
-                await _professorRepository
-                    .ObterPorIdAsync(model.ProfessorId);
+            var professor = await _professorRepository
+                .ObterPorIdAsync(model.ProfessorId);
 
             if (professor is null)
             {
                 throw new InvalidOperationException(
-                    "O professor selecionado não existe."
-                );
+                    "O professor selecionado não existe.");
             }
 
             var projeto = new Projeto
@@ -107,9 +90,8 @@ namespace GerenciadorAcademico.Services
         public async Task<bool> AtualizarAsync(
             EditarProjetoViewModel model)
         {
-            var professor =
-                await _professorRepository
-                    .ObterPorIdAsync(model.ProfessorId);
+            var professor = await _professorRepository
+                .ObterPorIdAsync(model.ProfessorId);
 
             if (professor is null)
                 return false;
@@ -123,35 +105,12 @@ namespace GerenciadorAcademico.Services
                 ProfessorId = model.ProfessorId
             };
 
-            return await _projetoRepository
-                .AtualizarAsync(projeto);
+            return await _projetoRepository.AtualizarAsync(projeto);
         }
 
         public Task<bool> RemoverAsync(int id)
         {
             return _projetoRepository.RemoverAsync(id);
-        }
-
-        private async Task<List<Projeto>> VincularProfessoresAsync(
-            List<Projeto> projetos)
-        {
-            var professores =
-                await _professorRepository.ListarAsync();
-
-            var professoresPorId =
-                professores.ToDictionary(
-                    professor => professor.Id
-                );
-
-            foreach (var projeto in projetos)
-            {
-                projeto.Professor =
-                    professoresPorId.GetValueOrDefault(
-                        projeto.ProfessorId
-                    );
-            }
-
-            return projetos;
         }
     }
 }

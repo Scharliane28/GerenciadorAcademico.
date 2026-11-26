@@ -1,7 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.DataAnnotations;
 
-namespace GerenciadorAcademico.ViewModels
+namespace GerenciadorAcademicoApi.ViewModels
 {
     public class ProjetoFormularioViewModel
     {
@@ -11,7 +11,12 @@ namespace GerenciadorAcademico.ViewModels
 
         [Display(Name = "Descrição")]
         [Required(ErrorMessage = "Informe a descrição do projeto.")]
-        [MinLength(20, ErrorMessage = "A descrição deve ter pelo menos 20 caracteres.")]
+        [MinLength(
+    20,
+    ErrorMessage = "A descrição deve ter pelo menos 20 caracteres.")]
+        [MaxLength(
+    1000,
+    ErrorMessage = "A descrição deve ter no máximo 1000 caracteres.")]
         public string Descricao { get; set; } = string.Empty;
 
         [Range(1, 1000, ErrorMessage = "A carga horária deve estar entre 1 e 1000 horas.")]

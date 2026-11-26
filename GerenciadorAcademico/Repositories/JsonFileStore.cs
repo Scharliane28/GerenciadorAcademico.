@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
 
-namespace GerenciadorAcademico.Repositories
+namespace GerenciadorAcademicoApi.Repositories
 {
     public class JsonFileStore
     {

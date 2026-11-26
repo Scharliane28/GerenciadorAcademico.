@@ -1,15 +1,32 @@
-using GerenciadorAcademico.Repositories;
-using GerenciadorAcademico.Services;
+using GerenciadorAcademicoApi.Data;
+
+using GerenciadorAcademicoApi.Repositories;
+using GerenciadorAcademicoApi.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration
+    .GetConnectionString("AcademicoConnection")
+    ?? throw new InvalidOperationException(
+        "A conexão AcademicoConnection não foi configurada.");
 
+builder.Services.AddDbContext<AcademicoDbContext>(options =>
+    options.UseSqlServer(connectionString));
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddSingleton<JsonFileStore>();
 
-builder.Services.AddScoped<IProjetoRepository, ProjetoJsonRepository>();
-builder.Services.AddScoped<IProfessorRepository, ProfessorJsonRepository>();
-builder.Services.AddScoped<IProjetoService, ProjetoService>();
+builder.Services.AddScoped<
+    IProjetoRepository,
+    ProjetoEfRepository>();
+
+builder.Services.AddScoped<
+    IProfessorRepository,
+    ProfessorEfRepository>();
+
+builder.Services.AddScoped<
+    IProjetoService,
+    ProjetoService>();
 
 var app = builder.Build();
 

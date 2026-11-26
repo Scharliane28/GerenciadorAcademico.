@@ -1,6 +1,6 @@
-﻿using GerenciadorAcademico.Models;
+﻿using GerenciadorAcademicoApi.Models;
 
-namespace GerenciadorAcademico.ViewModels
+namespace GerenciadorAcademicoApi.ViewModels
 {
     public class ProjetosIndexViewModel
     {
@@ -9,5 +9,5 @@ namespace GerenciadorAcademico.ViewModels
         public int QuantidadeTotal { get; set; }
         public string? OrdenarPor { get; set; }
     }
-   
+
 }
